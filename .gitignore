@@ -1,0 +1,24 @@
+# Build outputs and temporary files
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.manifest
+obj/
+vspath.tmp
+
+# Archives and dumped EDID binaries
+*.7z
+*.zip
+*.bin
+
+# Agent records and local logs
+.agents/
+*.log
+
+# Local research and presentation documents
+*.pdf
+ARCHITECTURE.md
+ARCHITECTURE-SLIDE.md
+RESEARCH.md
