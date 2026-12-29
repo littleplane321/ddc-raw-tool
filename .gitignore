@@ -2,19 +2,39 @@
 *.exe
 *.obj
 *.o
+*.res
 *.pdb
 *.ilk
-*.manifest
+ddc_tool.exe.manifest
 obj/
 vspath.tmp
 
-# Archives and dumped EDID binaries
+# Archives, dumped EDID binaries, and runtime GUI state
 *.7z
 *.zip
 *.bin
+ui_layout.json
+vcp_presets.json
 
-# Agent records and local logs
+# Agent/IDE skill records and local logs
 .agents/
+.augment/
+.claude/
+.codebuddy/
+.codewhale/
+.continue/
+.cursor/
+.factory/
+.gemini/
+.github/prompts/
+.kilocode/
+.kiro/
+.opencode/
+.qoder/
+.roo/
+.trae/
+.warp/
+.windsurf/
 *.log
 
 # Local research and presentation documents

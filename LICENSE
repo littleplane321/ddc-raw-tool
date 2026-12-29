@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-Note: This license covers the original source files in `src/` and `build.bat`.
+Note: This license covers the original source files in `src/`, `tests/`, and `build.bat`.
 Vendor SDK reference headers under `third_party/` are subject to their own
 copyrights and license terms. See `THIRD_PARTY_LICENSES.md` for details.

@@ -15,7 +15,7 @@ REM any vendor's machine.
 setlocal
 cd /d "%~dp0"
 
-set "SOURCES=src\main.cpp src\ddcci.cpp src\edid.cpp src\supportlist.cpp src\backend_nvapi.cpp src\backend_igcl.cpp src\backend_adl.cpp src\backend_windows.cpp"
+set "SOURCES=src\main.cpp src\ddc_engine.cpp src\vcp_presets.cpp src\ui_layout.cpp src\gui.cpp src\gui_preset_dialog.cpp src\ddcci.cpp src\edid.cpp src\supportlist.cpp src\backend_nvapi.cpp src\backend_igcl.cpp src\backend_adl.cpp src\backend_windows.cpp"
 
 REM ---------------------------------------------------------------- g++ ----
 
@@ -95,7 +95,12 @@ if errorlevel 1 (
 )
 
 if not exist obj mkdir obj
-cl /nologo /O2 /MT /EHsc /std:c++17 /W3 /I src /Fo"obj\\" /Fe:ddc_tool.exe %SOURCES% /link user32.lib advapi32.lib dxva2.lib setupapi.lib
+rc /nologo /i src /fo "obj\gui.res" src\gui.rc
+if errorlevel 1 (
+    echo Resource compile failed.
+    exit /b 1
+)
+cl /nologo /O2 /MT /EHsc /std:c++17 /W3 /utf-8 /I src /Fo"obj\\" /Fe:ddc_tool.exe %SOURCES% /link /MANIFEST:NO obj\gui.res user32.lib gdi32.lib comctl32.lib comdlg32.lib advapi32.lib dxva2.lib setupapi.lib
 if errorlevel 1 (
     echo Build failed.
     exit /b 1
@@ -124,8 +129,30 @@ for /f "delims=" %%V in ('""%GPP%" --version" 2^>nul') do (
 )
 
 :do_gcc
-"%GPP%" -O2 -std=c++17 -Wall -Wextra -static -static-libgcc -static-libstdc++ -I src -o ddc_tool.exe %SOURCES% -luser32 -ladvapi32 -ldxva2 -lsetupapi
-if errorlevel 1 (
+set "WINDRES="
+for %%I in ("%GPP%") do (
+    if exist "%%~dpIwindres.exe" set "WINDRES=%%~dpIwindres.exe"
+)
+if not defined WINDRES (
+    for /f "delims=" %%I in ('where windres 2^>nul') do (
+        set "WINDRES=%%I"
+        goto :have_windres
+    )
+)
+:have_windres
+set "RESOBJ="
+if defined WINDRES (
+    "%WINDRES%" -I src src\gui.rc -O coff -o gui_res.o
+    if errorlevel 1 (
+        echo Resource compile failed.
+        exit /b 1
+    )
+    set "RESOBJ=gui_res.o"
+)
+"%GPP%" -O2 -std=c++17 -Wall -Wextra -finput-charset=UTF-8 -fexec-charset=UTF-8 -static -static-libgcc -static-libstdc++ -I src -o ddc_tool.exe %SOURCES% %RESOBJ% -luser32 -lgdi32 -lcomctl32 -lcomdlg32 -ladvapi32 -ldxva2 -lsetupapi
+set "BUILD_RC=%ERRORLEVEL%"
+if exist gui_res.o del gui_res.o >nul 2>&1
+if not "%BUILD_RC%"=="0" (
     echo Build failed.
     exit /b 1
 )
